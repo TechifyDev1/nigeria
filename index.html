@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Happy Birthday Naija - 65 Years of Independence</title>
+
+    <!-- Basic SEO -->
+    <meta name="description"
+        content="Celebrate Nigeria at 65! Join us in honoring Naija’s independence with joy, pride, and hope for a brighter future." />
+    <meta name="keywords"
+        content="Nigeria Independence Day, Naija 65, Happy Birthday Nigeria, October 1st, Naija at 65" />
+    <meta name="author" content="Your Name or Brand" />
+
+    <!-- Open Graph / Facebook -->
+    <meta property="og:title" content="Happy Birthday Naija - 65 Years of Independence" />
+    <meta property="og:description"
+        content="Nigeria don reach 65! Celebrate Naija with love, pride, and confetti 🎉." />
+    <meta property="og:image" content="https://example.com/nigeria-flag.png" />
+    <meta property="og:url" content="https://example.com" />
+    <meta property="og:type" content="website" />
+
+    <!-- Twitter -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Happy Birthday Naija - 65 Years of Independence" />
+    <meta name="twitter:description" content="Naija don reach 65! Join the celebration with joy and pride 🇳🇬." />
+    <meta name="twitter:image" content="https://example.com/nigeria-flag.png" />
+
+    <!-- Styles -->
+    <link rel="stylesheet" href="styles.css">
+</head>
+
+
+<body>
+    <canvas id="confettiCanvas"></canvas>
+    <canvas id="flagCanvas"></canvas>
+    <h1>Happy 65th Birthday Naija</h1>
+    <h2>🇳🇬 Unity & Progress since 1960 🇳🇬</h2>
+    <p>Since dat time, e never too better like dat, struggle still dey full ground.</p>
+
+
+    <script>
+        (function () {
+            // ==================== FLAG =====================
+            const flagCanvas = document.getElementById('flagCanvas');
+            const fctx = flagCanvas.getContext('2d');
+            let amplitudeMain = 12, amplitudeSmall = 4, waveLength = 110, speed = 1.2;
+
+            function resizeFlag() {
+                const cssW = flagCanvas.clientWidth;
+                const cssH = Math.round(cssW / 2);
+                const ratio = window.devicePixelRatio || 1;
+                flagCanvas.height = cssH * ratio;
+                flagCanvas.width = cssW * ratio;
+                fctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+            }
+            window.addEventListener("resize", resizeFlag);
+
+            function drawFlag(tMs) {
+                const W = flagCanvas.clientWidth;
+                const H = flagCanvas.clientHeight;
+                const flagW = W;
+                const flagH = Math.round(flagW / 2);
+                const stripeW = flagW / 3;
+                const t = tMs * 0.001 * speed;
+
+                fctx.clearRect(0, 0, W, H);
+                for (let i = 0; i < flagW; i++) {
+                    const stripe = Math.floor(i / stripeW);
+                    fctx.fillStyle = (stripe === 1) ? "#fff" : "#008753";
+                    const yOffset =
+                        Math.sin((i / waveLength) + (t * 2)) * amplitudeMain +
+                        Math.sin((i / (waveLength * 0.45)) + (t * 4)) * amplitudeSmall;
+                    fctx.fillRect(i, H / 2 - flagH / 2 + yOffset, 1, flagH);
+                }
+            }
+
+            // ==================== CONFETTI =====================
+            const confettiCanvas = document.getElementById('confettiCanvas');
+            const ctx = confettiCanvas.getContext('2d');
+            const COLORS = ['#008753', '#ffffff'];
+            let fallParticles = [], burstParticles = [];
+            const gravity = 300;
+
+            function resizeConfetti() {
+                confettiCanvas.width = window.innerWidth;
+                confettiCanvas.height = window.innerHeight;
+                fallParticles = [];
+                for (let i = 0; i < 200; i++) fallParticles.push(createFallParticle());
+            }
+            window.addEventListener("resize", resizeConfetti);
+
+            function createFallParticle() {
+                return {
+                    x: Math.random() * window.innerWidth,
+                    y: Math.random() * -window.innerHeight,
+                    size: 4 + Math.random() * 6,
+                    vx: (Math.random() - 0.5) * 40,
+                    vy: 30 + Math.random() * 40,
+                    color: COLORS[Math.floor(Math.random() * COLORS.length)],
+                    rot: Math.random() * 360,
+                    rotSpeed: (Math.random() - 0.5) * 200,
+                };
+            }
+
+            function createBurstParticle(x, y) {
+                const angle = Math.random() * Math.PI * 2;
+                const speed = 80 + Math.random() * 300;
+                return {
+                    x, y,
+                    vx: Math.cos(angle) * speed,
+                    vy: Math.sin(angle) * speed,
+                    size: 4 + Math.random() * 7,
+                    color: COLORS[Math.floor(Math.random() * COLORS.length)],
+                    rot: Math.random() * 360,
+                    rotSpeed: (Math.random() - 0.5) * 720,
+                    life: 0,
+                    ttl: 1 + Math.random() * 1.5,
+                    opacity: 1
+                };
+            }
+
+            function spawnBurst(x, y, count = 50) {
+                for (let i = 0; i < count; i++) burstParticles.push(createBurstParticle(x, y));
+            }
+
+            window.addEventListener("click", e => {
+                spawnBurst(e.clientX, e.clientY, 70);
+            });
+
+            // auto burst for vibe
+            setInterval(() => {
+                spawnBurst(window.innerWidth / 2, window.innerHeight * 0.3, 40);
+            }, 3000);
+
+            // ==================== ANIMATION LOOP =====================
+            let last = 0;
+            function animate(ts) {
+                const dt = Math.min(0.05, (ts - last) / 1000);
+                last = ts;
+
+                drawFlag(ts);
+
+                ctx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+
+                // fall particles
+                for (let i = 0; i < fallParticles.length; i++) {
+                    const p = fallParticles[i];
+                    p.x += p.vx * dt;
+                    p.y += p.vy * dt;
+                    p.rot += p.rotSpeed * dt * 0.5;
+                    if (p.y > window.innerHeight + 20) fallParticles[i] = createFallParticle();
+                    ctx.save();
+                    ctx.translate(p.x, p.y);
+                    ctx.rotate(p.rot * Math.PI / 180);
+                    ctx.fillStyle = p.color;
+                    ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size);
+                    ctx.restore();
+                }
+
+                // burst particles
+                for (let i = burstParticles.length - 1; i >= 0; i--) {
+                    const p = burstParticles[i];
+                    p.vy += gravity * dt;
+                    p.x += p.vx * dt;
+                    p.y += p.vy * dt;
+                    p.rot += p.rotSpeed * dt;
+                    p.life += dt;
+                    p.opacity = Math.max(0, 1 - p.life / p.ttl);
+                    ctx.save();
+                    ctx.translate(p.x, p.y);
+                    ctx.rotate(p.rot * Math.PI / 180);
+                    ctx.globalAlpha = p.opacity;
+                    ctx.fillStyle = p.color;
+                    ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size);
+                    ctx.restore();
+                    if (p.life > p.ttl) burstParticles.splice(i, 1);
+                }
+
+                requestAnimationFrame(animate);
+            }
+
+            // ==================== INIT =====================
+            resizeFlag();
+            resizeConfetti();
+            requestAnimationFrame(animate);
+        })();
+    </script>
+</body>
+
+</html>
